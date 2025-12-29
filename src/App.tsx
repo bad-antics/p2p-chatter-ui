@@ -1,14 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import { MessageInput } from './components/MessageInput';
 import { MessageItem } from './components/MessageItem';
+import AuthPage from './pages/AuthPage';
 import useAppStore from './store/appStore';
 
 export const App: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const {
     currentUser,
+    setCurrentUser,
     selectedConversation,
     selectedGroup,
     conversations,
@@ -16,6 +19,14 @@ export const App: React.FC = () => {
     messages,
     addMessage,
   } = useAppStore();
+
+  // Check for existing session on mount
+  useEffect(() => {
+    const token = localStorage.getItem('sessionToken');
+    if (token && currentUser) {
+      setIsAuthenticated(true);
+    }
+  }, [currentUser]);
 
   const handleSendMessage = (content: string) => {
     if (selectedConversation) {
@@ -43,6 +54,11 @@ export const App: React.FC = () => {
   };
 
   const conversationMessages = selectedConversation ? messages.get(selectedConversation) || [] : [];
+
+  // Show auth page if not authenticated
+  if (!isAuthenticated || !currentUser) {
+    return <AuthPage onAuthenticated={() => setIsAuthenticated(true)} />;
+  }
 
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-gray-950">
